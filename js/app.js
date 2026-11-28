@@ -826,6 +826,24 @@ function init() {
   on('prevPage', 'click', () => { state.page--; setView('sheets'); });
   on('nextPage', 'click', () => { state.page++; setView('sheets'); });
 
+  const dialog = $('donateDialog');
+  for (const b of $$('[data-donate]')) {
+    b.addEventListener('click', () => { $('donateStatus').textContent = ''; dialog.showModal(); });
+  }
+  on('donateClose', 'click', () => dialog.close());
+  on('donateDialog', 'click', e => { if (e.target === dialog) dialog.close(); }); // clic fuera de la ventana
+  for (const b of $$('[data-copy]')) {
+    b.addEventListener('click', async () => {
+      const alias = $(b.dataset.copy).textContent;
+      try {
+        await navigator.clipboard.writeText(alias);
+        $('donateStatus').textContent = t('donate.copied', { alias });
+      } catch {
+        $('donateStatus').textContent = t('donate.copyFailed');
+      }
+    });
+  }
+
   for (const b of $$('[data-view]')) {
     b.addEventListener('click', () => { state.viewZoom = 1; state.pan = { x: 0, y: 0 }; setView(b.dataset.view); });
   }
@@ -857,6 +875,7 @@ function init() {
   });
   window.addEventListener('keydown', e => {
     if (e.key === 'Escape') closeMenu();
+    if ($('donateDialog').open) return;
     if (!(e.ctrlKey || e.metaKey)) return;
     const key = e.key.toLowerCase();
     const typing = e.target.matches('input:not([type=checkbox]):not([type=range]):not([type=color])');

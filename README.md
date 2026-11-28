@@ -22,6 +22,20 @@ Gratis, de código abierto, sin registro, sin marcas de agua y sin límite de ta
 - **Vistas:** póster completo, hoja por hoja y simulación en la pared.
 - **Además:** español e inglés, tema claro y oscuro, deshacer y rehacer, proyectos `.ptiler`, uso en móvil y sin conexión después de la primera visita.
 
+## 💚 Apoyá el proyecto
+
+Soy un desarrollador independiente y hago apps que creo que pueden ayudar a otras personas. No quiero cobrar por usarlas, para que todo el mundo pueda aprovecharlas. La gente como vos, que apoya, me hace la diferencia para seguir creando proyectos.
+
+*El aporte es opcional: la app funciona igual.*
+
+**[Donar con Mercado Pago](https://link.mercadopago.com.ar/ginobrandi)**
+
+| Transferencia | Alias |
+|---|---|
+| Mercado Pago (pesos) | `gino.brandi` |
+| Banco Galicia (pesos) | `gino.brandi2` |
+| Banco Galicia (dólares) | `gino.brandiD` |
+
 ## Cómo imprimir
 
 1. Imprime al **100 % ("Tamaño real")**, nunca con "Ajustar a la página".

@@ -31,6 +31,7 @@
     <button id="btnTheme" class="ghost icon" data-i18n-title="top.theme">◐</button>
     <button id="btnPng" class="ghost" data-i18n="top.png"></button>
     <button id="btnPdf" class="primary" data-i18n="top.pdf"></button>
+    <button class="donate" data-donate data-i18n="donate.button"></button>
   </div>
 </header>
 
@@ -187,6 +188,33 @@
     </div>
   </div>
 </main>
+
+<dialog id="donateDialog" aria-labelledby="donateTitle">
+  <div class="dialog-body">
+  <button type="button" class="close icon" id="donateClose" data-i18n-title="donate.close">✕</button>
+  <h2 id="donateTitle" data-i18n="donate.title"></h2>
+  <p data-i18n="donate.message"></p>
+  <p class="note" data-i18n="donate.optional"></p>
+  <a class="mp" href="https://link.mercadopago.com.ar/ginobrandi" target="_blank" rel="noopener noreferrer" data-i18n="donate.link"></a>
+  <h3 data-i18n="donate.transfer"></h3>
+  <ul class="aliases">
+    <li>
+      <span><small data-i18n="donate.mp"></small><code id="alias-mp">gino.brandi</code></span>
+      <button type="button" data-copy="alias-mp" data-i18n="donate.copy"></button>
+    </li>
+    <li>
+      <span><small data-i18n="donate.galicia"></small><code id="alias-galicia">gino.brandi2</code></span>
+      <button type="button" data-copy="alias-galicia" data-i18n="donate.copy"></button>
+    </li>
+    <li>
+      <span><small data-i18n="donate.galiciaUsd"></small><code id="alias-galiciaUsd">gino.brandiD</code></span>
+      <button type="button" data-copy="alias-galiciaUsd" data-i18n="donate.copy"></button>
+    </li>
+  </ul>
+  <p class="note" id="donateStatus" role="status" aria-live="polite"></p>
+  <p class="note"><span data-i18n="donate.share"></span> <a href="https://github.com/Gino2727/PosterTiler" target="_blank" rel="noopener noreferrer" data-i18n="donate.star"></a></p>
+  </div>
+</dialog>
 
 <div class="menu" id="menu" hidden></div>
 <input type="file" id="fileImage" accept="image/*,.svg" hidden>

@@ -1,5 +1,5 @@
 // Permite usar la app sin conexión. Primero intenta la red para no servir versiones antiguas.
-const CACHE = 'postertiler-v1';
+const CACHE = 'postertiler-v2';
 const FILES = [
   './', 'index.html', 'css/styles.css', 'js/app.js', 'js/core.js', 'js/render.js', 'js/export.js', 'js/i18n.js',
   'vendor/pdf-lib.min.js', 'vendor/fflate.min.js', 'manifest.webmanifest',
