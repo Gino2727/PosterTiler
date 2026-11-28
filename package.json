@@ -1,0 +1,12 @@
+{
+  "name": "postertiler",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Divide imágenes en varias hojas para imprimir pósters gigantes",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "start": "python3 -m http.server 8000"
+  }
+}

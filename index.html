@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' https: data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>PosterTiler · Pósters gigantes en hojas A4, gratis y de código abierto</title>
+  <meta name="description" content="Divide una imagen en varias hojas A4 y descarga un PDF listo para imprimir. Gratis, sin registro, sin límites y sin subir tus imágenes.">
+  <meta name="theme-color" content="#0f7a57">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="vendor/pdf-lib.min.js" defer></script>
+  <script src="vendor/fflate.min.js" defer></script>
+  <script src="js/app.js" type="module"></script>
+</head>
+<body>
+<header class="topbar">
+  <h1><img src="icons/icon.svg" alt="" width="26" height="26"> PosterTiler</h1>
+  <div class="actions">
+    <button id="btnOpen" data-i18n="top.open"></button>
+    <button id="btnOpenProject" class="ghost" data-i18n="top.openProject"></button>
+    <button id="btnSaveProject" class="ghost" data-i18n="top.saveProject"></button>
+    <button id="btnUndo" class="ghost icon" data-i18n-title="top.undo">↶</button>
+    <button id="btnRedo" class="ghost icon" data-i18n-title="top.redo">↷</button>
+  </div>
+  <div class="actions end">
+    <select id="lang" data-i18n-title="top.lang"><option value="es">ES</option><option value="en">EN</option></select>
+    <button id="btnTheme" class="ghost icon" data-i18n-title="top.theme">◐</button>
+    <button id="btnPng" class="ghost" data-i18n="top.png"></button>
+    <button id="btnPdf" class="primary" data-i18n="top.pdf"></button>
+  </div>
+</header>
+
+<main>
+  <aside class="panel">
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="sheets" aria-selected="true" data-i18n="tab.sheets"></button>
+      <button role="tab" data-tab="image" aria-selected="false" data-i18n="tab.image"></button>
+      <button role="tab" data-tab="print" aria-selected="false" data-i18n="tab.print"></button>
+      <button role="tab" data-tab="wall" aria-selected="false" data-i18n="tab.wall"></button>
+    </nav>
+
+    <section data-panel="sheets">
+      <h2 data-i18n="sec.paper"></h2>
+      <label class="field"><span data-i18n="f.paper"></span>
+        <select data-setting="paper" data-options="paper:A4,A3,A5,A2,Carta,Oficio / Legal,Tabloide,Personalizado"></select></label>
+      <div class="two" id="customPaper">
+        <label class="field"><span data-i18n="f.customW"></span><input type="number" data-setting="custom_w" min="50" max="2000" step="any"></label>
+        <label class="field"><span data-i18n="f.customH"></span><input type="number" data-setting="custom_h" min="50" max="2000" step="any"></label>
+      </div>
+      <label class="field"><span data-i18n="f.orientation"></span>
+        <select data-setting="orientation" data-options="orientation:Vertical,Horizontal"></select></label>
+
+      <h2 data-i18n="sec.grid"></h2>
+      <div class="two">
+        <div class="field"><span data-i18n="f.cols"></span>
+          <div class="stepper"><button data-step="cols:-1">−</button><input type="number" data-setting="cols" min="1" max="30" step="1" data-i18n-label="f.cols"><button data-step="cols:1">+</button></div></div>
+        <div class="field"><span data-i18n="f.rows"></span>
+          <div class="stepper"><button data-step="rows:-1">−</button><input type="number" data-setting="rows" min="1" max="30" step="1" data-i18n-label="f.rows"><button data-step="rows:1">+</button></div></div>
+      </div>
+      <button class="wide" data-action="matchRows" data-i18n="btn.matchRows"></button>
+      <button class="wide" data-action="bestOrientation" data-i18n="btn.bestOrientation"></button>
+
+      <h2 data-i18n="sec.target"></h2>
+      <p class="note" data-i18n="target.help"></p>
+      <div class="two">
+        <label class="field"><span data-i18n="target.size"></span><input type="number" id="targetValue" min="2" max="10000" step="any" placeholder="100"></label>
+        <label class="field"><span data-i18n="target.side"></span>
+          <select id="targetSide"><option value="width" data-i18n="target.width"></option><option value="height" data-i18n="target.height"></option></select></label>
+      </div>
+      <button class="wide" data-action="targetSize" data-i18n="target.apply"></button>
+
+      <h2 data-i18n="sec.mode"></h2>
+      <label class="field"><span data-i18n="f.mode"></span>
+        <select data-setting="mode" data-options="mode:Recortar y pegar,Con marco,Sin márgenes"></select></label>
+      <p class="note" id="modeHelp"></p>
+      <label class="field"><span data-i18n="f.margin"></span><input type="number" data-setting="margin" min="0" max="50" step="any"></label>
+      <label class="field"><span data-i18n="f.overlap"></span><input type="number" data-setting="overlap" min="0" max="60" step="any"></label>
+    </section>
+
+    <section data-panel="image" hidden>
+      <h2 data-i18n="sec.source"></h2>
+      <button class="wide" data-action="open" data-i18n="top.open"></button>
+      <button class="wide" data-action="sample" data-i18n="src.sample"></button>
+      <p class="note" data-i18n="src.paste"></p>
+      <label class="field"><span data-i18n="src.url"></span><input type="url" id="url" placeholder="https://…/imagen.jpg"></label>
+      <button class="wide" data-action="importUrl" data-i18n="src.import"></button>
+      <p class="note" id="imageInfo"></p>
+      <p class="note privacy" data-i18n="src.privacy"></p>
+
+      <h2 data-i18n="sec.placement"></h2>
+      <label class="field"><span data-i18n="f.fit"></span>
+        <select data-setting="fit" data-options="fit:Ajustar,Rellenar,Estirar"></select></label>
+      <label class="field"><span><span data-i18n="f.zoom"></span> <output data-output="zoom"></output></span>
+        <input type="range" data-setting="zoom" min="0.1" max="4" step="0.01"></label>
+      <div class="row"><button data-action="center" data-i18n="btn.center"></button><button data-action="resetPlacement" data-i18n="btn.reset"></button></div>
+      <div class="row">
+        <button data-action="alignLeft" data-i18n-title="align.left">⇤</button><button data-action="alignRight" data-i18n-title="align.right">⇥</button>
+        <button data-action="alignTop" data-i18n-title="align.top">⤒</button><button data-action="alignBottom" data-i18n-title="align.bottom">⤓</button>
+      </div>
+      <label class="field inline"><span data-i18n="f.background"></span><input type="color" data-setting="background"></label>
+
+      <h2 data-i18n="sec.transform"></h2>
+      <div class="row"><button data-action="rotateLeft" data-i18n-title="btn.rotateL">⟲ 90°</button><button data-action="rotateRight" data-i18n-title="btn.rotateR">⟳ 90°</button></div>
+      <label class="check"><input type="checkbox" data-setting="flip_h"><span data-i18n="f.flipH"></span></label>
+      <label class="check"><input type="checkbox" data-setting="flip_v"><span data-i18n="f.flipV"></span></label>
+
+      <h2 data-i18n="sec.color"></h2>
+      <label class="check"><input type="checkbox" data-setting="grayscale"><span data-i18n="f.grayscale"></span></label>
+      <label class="field"><span><span data-i18n="f.brightness"></span> <output data-output="brightness"></output></span><input type="range" data-setting="brightness" min="0.3" max="2" step="0.01"></label>
+      <label class="field"><span><span data-i18n="f.contrast"></span> <output data-output="contrast"></output></span><input type="range" data-setting="contrast" min="0" max="2" step="0.01"></label>
+      <label class="field"><span><span data-i18n="f.saturation"></span> <output data-output="saturation"></output></span><input type="range" data-setting="saturation" min="0" max="2" step="0.01"></label>
+      <label class="field"><span><span data-i18n="f.sharpness"></span> <output data-output="sharpness"></output></span><input type="range" data-setting="sharpness" min="0" max="2" step="0.01"></label>
+      <button class="wide" data-action="resetColor" data-i18n="btn.resetColor"></button>
+    </section>
+
+    <section data-panel="print" hidden>
+      <h2 data-i18n="sec.guides"></h2>
+      <label class="check"><input type="checkbox" data-setting="cut_marks"><span data-i18n="f.cutMarks"></span></label>
+      <label class="check"><input type="checkbox" data-setting="glue_marks"><span data-i18n="f.glueMarks"></span></label>
+      <label class="check"><input type="checkbox" data-setting="labels"><span data-i18n="f.labels"></span></label>
+      <p class="note" data-i18n="marks.help"></p>
+      <h2 data-i18n="sec.pages"></h2>
+      <label class="field"><span data-i18n="f.order"></span><select data-setting="order" data-options="order:Por filas,Por columnas"></select></label>
+      <label class="field"><span data-i18n="f.guide"></span><select data-setting="guide" data-options="guide:Al final,Al principio,No incluir"></select></label>
+      <label class="check"><input type="checkbox" data-setting="skip_blank"><span data-i18n="f.skipBlank"></span></label>
+      <div class="row"><button data-action="includeAll" data-i18n="btn.includeAll"></button><button data-action="invert" data-i18n="btn.invert"></button></div>
+      <p class="note" data-i18n="pages.help"></p>
+      <h2 data-i18n="sec.quality"></h2>
+      <label class="field"><span data-i18n="f.dpi"></span><select data-setting="dpi" data-number><option>150</option><option>200</option><option>300</option><option>600</option></select></label>
+      <label class="field"><span><span data-i18n="f.jpeg"></span> <output data-output="quality"></output></span><input type="range" data-setting="quality" min="60" max="100" step="1"></label>
+      <label class="check"><input type="checkbox" data-setting="lossless"><span data-i18n="f.lossless"></span></label>
+    </section>
+
+    <section data-panel="wall" hidden>
+      <h2 data-i18n="sec.wall"></h2>
+      <p class="note" data-i18n="wall.help"></p>
+      <label class="field"><span data-i18n="f.wallW"></span><input type="number" data-setting="wall_w" min="50" max="3000" step="any"></label>
+      <label class="field"><span data-i18n="f.wallH"></span><input type="number" data-setting="wall_h" min="50" max="1000" step="any"></label>
+      <label class="field"><span data-i18n="f.posterBottom"></span><input type="number" data-setting="poster_bottom" min="0" max="900" step="any"></label>
+      <label class="field"><span><span data-i18n="f.posterPos"></span> <output data-output="poster_pos"></output></span><input type="range" data-setting="poster_pos" min="0" max="1" step="0.01"></label>
+      <label class="field inline"><span data-i18n="f.wallColor"></span><input type="color" data-setting="wall_color"></label>
+    </section>
+
+    <footer><span data-i18n="app.tagline"></span><br><span data-i18n="footer.source"></span></footer>
+  </aside>
+
+  <div class="workspace">
+    <div class="viewbar">
+      <div class="segmented">
+        <button data-view="poster" aria-pressed="true" data-i18n="view.poster"></button>
+        <button data-view="sheets" aria-pressed="false" data-i18n="view.sheets"></button>
+        <button data-view="wall" aria-pressed="false" data-i18n="view.wall"></button>
+      </div>
+      <div class="viewtools">
+        <button class="icon" id="zoomOut" data-i18n-title="view.zoomOut">−</button>
+        <button id="fitView" data-i18n="view.fit"></button>
+        <button class="icon" id="zoomIn" data-i18n-title="view.zoomIn">+</button>
+        <label class="check"><input type="checkbox" id="showGrid" checked><span data-i18n="view.grid"></span></label>
+        <button class="icon" id="prevPage" data-i18n-title="view.prev">◀</button>
+        <button class="icon" id="nextPage" data-i18n-title="view.next">▶</button>
+        <select id="unit" data-i18n-title="view.unit"><option>cm</option><option>mm</option><option>in</option></select>
+      </div>
+    </div>
+    <div class="stage" id="stage">
+      <canvas id="preview"></canvas>
+      <button class="dropzone" id="dropzone">
+        <strong data-i18n="drop.title"></strong>
+        <span data-i18n="drop.sub"></span>
+        <span data-i18n="src.privacy"></span>
+      </button>
+    </div>
+    <p class="help" id="help"></p>
+    <div class="infobar">
+      <div>
+        <p id="summary"></p>
+        <p id="qualityInfo"></p>
+        <p id="status" role="status" aria-live="polite"></p>
+      </div>
+      <div class="progress" id="progressBox" hidden>
+        <progress id="progress" max="1" value="0"></progress>
+        <button id="btnCancel" data-i18n="btn.cancel"></button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div class="menu" id="menu" hidden></div>
+<input type="file" id="fileImage" accept="image/*,.svg" hidden>
+<input type="file" id="fileProject" accept=".ptiler,application/json" hidden>
+</body>
+</html>
