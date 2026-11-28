@@ -4,6 +4,8 @@
 
 Gratis, de código abierto, sin registro, sin marcas de agua y sin límite de tamaño por plan. **Tus imágenes se procesan en tu dispositivo y no se suben a ningún servidor.**
 
+👉 **[Usar PosterTiler en el navegador](https://gino2727.github.io/PosterTiler/)**
+
 ![Captura de PosterTiler](docs/captura.png)
 
 [English version below](#english)
